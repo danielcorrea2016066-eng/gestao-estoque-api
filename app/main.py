@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from routes.produtos import router as produtos_router
 
 app = FastAPI(
     title="Gestão de estoque API",
@@ -6,6 +7,10 @@ app = FastAPI(
     version="1.0.0",
     
     )
+
+app.include_router(produtos_router)
+
+
 @app.get("/")
 def home():
     return {
