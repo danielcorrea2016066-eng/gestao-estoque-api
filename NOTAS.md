@@ -84,6 +84,7 @@ Arquivo: `schemas/produto.py`
 
 - `ProdutoCreate`: define os dados necessários para cadastrar um produto.
 - `ProdutoResponse`: define os dados devolvidos pela API, incluindo o ID.
+- `ProdutoUpdate`: define os dados que podem ser enviados durante uma atualização. Todos os campos são opcionais, permitindo atualizações parciais.
 
 Utilizado `from_attributes = True` para permitir a conversão de objetos SQLAlchemy em respostas Pydantic.
 
@@ -103,6 +104,27 @@ Arquivo: `routes/produtos.py`
 - Consulta todos os produtos cadastrados.
 - Retorna uma lista de produtos.
 - Testado com sucesso no Swagger.
+
+**GET /produtos/{produto_id}**
+
+- Consulta um produto específico pelo ID.
+- Retorna os dados do produto encontrado.
+- Retorna HTTP 404 quando o produto não existe.
+- Testado com sucesso no Swagger.
+
+**PUT /produtos/{produto_id}**
+
+- Recebe o ID do produto e os dados para atualização.
+- Verifica se o produto existe.
+- Permite atualizar todos os campos ou somente os campos enviados.
+- Utiliza `model_dump(exclude_unset=True)` para ignorar campos não enviados.
+- Utiliza `setattr()` para atualizar dinamicamente os atributos do produto.
+- Salva as alterações com `commit()`.
+- Atualiza o objeto com `refresh()`.
+- Retorna o produto atualizado.
+- Testado com sucesso no Swagger, incluindo atualização completa, parcial e produto inexistente.
+
+Observação: a rota PUT atualmente permite atualização parcial. Futuramente, podemos estudar a convenção HTTP do PATCH para esse comportamento.
 
 ### Aplicação principal
 
@@ -138,6 +160,8 @@ Produto cadastrado pelo Swagger:
 
 Cadastro realizado com sucesso e registro armazenado no SQLite.
 
+Durante os testes de atualização, o preço foi alterado para R$ 38,90 e posteriormente para R$ 42,50.
+
 ## 6. Conceitos importantes estudados
 
 **API:** permite que diferentes aplicações se comuniquem por meio de requisições e respostas.
@@ -161,9 +185,19 @@ Cadastro realizado com sucesso e registro armazenado no SQLite.
 
 **Refresh:** atualiza o objeto com os dados persistidos, como o ID gerado automaticamente.
 
+**model_dump():** transforma um objeto Pydantic em um dicionário.
+
+**exclude_unset=True:** faz com que campos não enviados na requisição sejam excluídos do dicionário gerado.
+
+**items():** permite percorrer os pares de chave e valor de um dicionário.
+
+**setattr():** permite alterar dinamicamente um atributo de um objeto.
+
 **HTTP 201:** indica que um recurso foi criado com sucesso.
 
 **HTTP 404:** indica que o recurso solicitado não foi encontrado.
+
+**PUT:** método HTTP utilizado para atualizar um recurso.
 
 ## 7. Problemas encontrados e soluções
 
@@ -187,15 +221,14 @@ Cadastro realizado com sucesso e registro armazenado no SQLite.
 
 ## 9. Próximas etapas
 
-1. Implementar consulta individual de produto por ID.
-2. Tratar produtos inexistentes com HTTP 404.
-3. Implementar atualização de produtos (PUT).
-4. Implementar exclusão de produtos (DELETE).
-5. Criar controle de movimentação de estoque.
-6. Implementar entradas e saídas de mercadorias.
-7. Implementar registro de vendas.
-8. Desenvolver testes automatizados.
-9. Avaliar melhorias na estrutura e segurança da API.
+1. Implementar exclusão de produtos (DELETE).
+2. Testar exclusão de produto existente e inexistente.
+3. Revisar e completar o CRUD de produtos.
+4. Criar controle de movimentação de estoque.
+5. Implementar entradas e saídas de mercadorias.
+6. Implementar registro de vendas.
+7. Desenvolver testes automatizados.
+8. Avaliar melhorias na estrutura e segurança da API.
 
 ## 10. Diário de desenvolvimento
 
@@ -214,19 +247,34 @@ Cadastro realizado com sucesso e registro armazenado no SQLite.
 - Consulta de produtos testada com sucesso.
 - Correção do comando de inicialização do servidor.
 
+### 25/12/2026
+
+**Avanços realizados:**
+
+- Implementação e teste da rota GET /produtos/{produto_id}.
+- Tratamento de produto inexistente com HTTP 404.
+- Criação do Schema ProdutoUpdate.
+- Implementação da rota PUT /produtos/{produto_id}.
+- Implementação de atualização completa e parcial.
+- Utilização de `model_dump(exclude_unset=True)`.
+- Utilização de `setattr()` para atualização dinâmica dos atributos.
+- Testes de atualização realizados com sucesso no Swagger.
+- Teste de produto inexistente com retorno HTTP 404.
+
 **Estado atual:**
 
-A API já consegue cadastrar produtos e listar os produtos armazenados no banco de dados.
+A API já consegue cadastrar, listar, consultar individualmente e atualizar produtos armazenados no SQLite.
+
+O CRUD está com três operações principais implementadas (Create, Read e Update). Falta implementar a exclusão (Delete).
 
 **Ponto exato de retomada:**
 
-Implementar `GET /produtos/{produto_id}` no arquivo `routes/produtos.py`.
+Implementar `DELETE /produtos/{produto_id}` no arquivo `routes/produtos.py`.
 
 Testar:
-- Consulta do produto com ID 1.
-- Consulta de um ID inexistente, esperando HTTP 404.
-
-Depois, continuar com atualização e exclusão de produtos.
+- Exclusão de um produto existente.
+- Tentativa de exclusão de um ID inexistente.
+- Verificar se o produto realmente foi removido do banco.
 
 **Objetivo de aprendizagem:** compreender cada parte do código e desenvolver autonomia para construir, testar e manter a aplicação.
 

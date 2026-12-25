@@ -11,3 +11,10 @@ class ProdutoResponse(ProdutoCreate):
 
     class Config:
         from_attributes = True
+
+class ProdutoUpdate(BaseModel):
+    nome: str | None = None
+    descricao: str | None = None
+    preco: float | None = None
+    quantidade: int | None = None
+    

@@ -16,4 +16,4 @@ def home():
     return {
         "message": "Bem-vindo à API de Gestão de Estoque!"
             
-    } 
+    }

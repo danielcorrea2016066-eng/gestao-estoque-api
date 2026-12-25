@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from database.connection import get_db
 from models.produto import Produto
-from schemas.produto import ProdutoCreate, ProdutoResponse
+from schemas.produto import ProdutoCreate, ProdutoResponse, ProdutoUpdate
 
 router = APIRouter(
     prefix="/produtos",
@@ -40,5 +40,24 @@ def buscar_produto(produto_id: int, db: Session = Depends(get_db)):
 
     if produto is None:
         raise HTTPException(status_code=404, detail="Produto não encontrado")
+
+    return produto
+
+@router.put("/{produto_id}", response_model=ProdutoResponse)
+def atualizar_produto(
+        produto_id: int,
+        dados: ProdutoUpdate,
+        db: Session = Depends(get_db)
+    ):
+    produto = db.query(Produto).filter(Produto.id == produto_id).first()
+
+    if produto is None:
+        raise HTTPException(status_code=404, detail="Produto não encontrado")
+
+    for campo, valor in dados.model_dump(exclude_unset=True).items():
+        setattr(produto, campo, valor)
+
+    db.commit()
+    db.refresh(produto)
 
     return produto
